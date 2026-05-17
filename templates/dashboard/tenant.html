@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord Locataire - EasyHome{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">Bonjour, {{ user.first_name|default:user.username }}</h1>
+    
+    <div class="dashboard-grid">
+        <!-- Bookings -->
+        <div>
+            <h2 style="margin-bottom: 20px;"><i class="fa-solid fa-suitcase"></i> Mes réservations</h2>
+            {% if bookings %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    {% for booking in bookings %}
+                        <div class="card" style="padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="margin-bottom: 5px;">{{ booking.property.title }}</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                                    Du {{ booking.check_in_date|date:"d M Y" }} au {{ booking.check_out_date|date:"d M Y" }}
+                                </p>
+                                <p style="font-weight: bold; margin-top: 5px;">Total : {{ booking.total_price }} €</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="status-badge large status-{{ booking.status|lower }}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                                <br>
+                                <a href="{% url 'core:property_detail' booking.property.id %}" class="btn btn-outline" style="margin-top: 10px; padding: 5px 10px; font-size: 0.8rem;">Voir le logement</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted);">Vous n'avez aucune réservation en cours.</p>
+                <a href="{% url 'core:property_list' %}" class="btn btn-primary" style="margin-top: 15px;">Explorer les logements</a>
+            {% endif %}
+        </div>
+        
+        <!-- Favorites -->
+        <div>
+            <h2 style="margin-bottom: 20px;"><i class="fa-solid fa-heart" style="color: var(--primary-color);"></i> Mes favoris</h2>
+            {% if favorites %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    {% for favorite in favorites %}
+                        <div class="card" style="display: flex; gap: 15px; padding: 10px; align-items: center;">
+                            {% if favorite.property.images.first %}
+                                <img src="{{ favorite.property.images.first.image.url }}" alt="{{ favorite.property.title }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: var(--radius-sm);">
+                            {% else %}
+                                <div style="width: 80px; height: 80px; background-color: #ddd; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-image" style="color: #999;"></i>
+                                </div>
+                            {% endif %}
+                            <div style="flex-grow: 1;">
+                                <h4 style="font-size: 1rem; margin-bottom: 5px;"><a href="{% url 'core:property_detail' favorite.property.id %}">{{ favorite.property.title }}</a></h4>
+                                <p style="color: var(--text-muted); font-size: 0.8rem;">{{ favorite.property.city }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted);">Aucun favori pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Explorer les logements - EasyHome{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2>Explorer les logements</h2>
+        <form method="GET" style="display: flex; gap: 10px;">
+            <input type="text" name="city" placeholder="Ville..." value="{{ request.GET.city }}" class="form-control" style="width: 150px;">
+            <select name="type" class="form-control" style="width: 150px;">
+                <option value="">Tous les types</option>
+                <option value="APARTMENT" {% if request.GET.type == 'APARTMENT' %}selected{% endif %}>Appartement</option>
+                <option value="HOUSE" {% if request.GET.type == 'HOUSE' %}selected{% endif %}>Maison</option>
+                <option value="VILLA" {% if request.GET.type == 'VILLA' %}selected{% endif %}>Villa</option>
+            </select>
+            <input type="number" name="max_price" placeholder="Prix max" value="{{ request.GET.max_price }}" class="form-control" style="width: 120px;">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+        </form>
+    </div>
+    
+    {% if properties %}
+        <div class="property-grid">
+            {% for property in properties %}
+                <a href="{% url 'core:property_detail' property.id %}" class="card property-card">
+                    {% if property.images.first %}
+                        <img src="{{ property.images.first.image.url }}" alt="{{ property.title }}" class="property-img">
+                    {% else %}
+                        <div class="property-img" style="background-color: #ddd; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-image fa-3x" style="color: #999;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="property-card-content">
+                        <h3 class="property-title">{{ property.title }}</h3>
+                        <p class="property-details">{{ property.city }} &bull; {{ property.get_property_type_display }}</p>
+                        <p class="property-price">{{ property.price_per_night }} € <span style="font-weight: normal; font-size: 0.9rem;">/ nuit</span></p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 50px 0;">
+            <i class="fa-solid fa-search fa-3x" style="color: var(--text-muted); margin-bottom: 20px;"></i>
+            <h3>Aucun résultat trouvé</h3>
+            <p style="color: var(--text-muted);">Essayez de modifier vos critères de recherche.</p>
+            <a href="{% url 'core:property_list' %}" class="btn btn-outline" style="margin-top: 20px;">Réinitialiser les filtres</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

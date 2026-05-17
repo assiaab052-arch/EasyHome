@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord Propriétaire - EasyHome{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>Bonjour, {{ user.first_name|default:user.username }}</h1>
+        <a href="{% url 'core:add_property' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Ajouter un logement</a>
+    </div>
+    
+    <div class="dashboard-grid">
+        <!-- Properties -->
+        <div>
+            <h2 style="margin-bottom: 20px;"><i class="fa-solid fa-house"></i> Mes logements</h2>
+            {% if properties %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    {% for property in properties %}
+                        <div class="card" style="display: flex; gap: 15px; padding: 15px; align-items: center;">
+                            {% if property.images.first %}
+                                <img src="{{ property.images.first.image.url }}" alt="{{ property.title }}" style="width: 120px; height: 100px; object-fit: cover; border-radius: var(--radius-sm);">
+                            {% else %}
+                                <div style="width: 120px; height: 100px; background-color: #ddd; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-image" style="color: #999;"></i>
+                                </div>
+                            {% endif %}
+                            <div style="flex-grow: 1;">
+                                <h3 style="margin-bottom: 5px;">{{ property.title }}</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 5px;">{{ property.city }} &bull; {{ property.price_per_night }} € / nuit</p>
+                                <div style="display: flex; gap: 10px;">
+                                    <a href="{% url 'core:property_detail' property.id %}" style="font-size: 0.9rem;"><i class="fa-solid fa-eye"></i> Voir</a>
+                                    <a href="{% url 'core:edit_property' property.id %}" style="font-size: 0.9rem; color: #17a2b8;"><i class="fa-solid fa-edit"></i> Modifier</a>
+                                    <a href="{% url 'core:delete_property' property.id %}" style="font-size: 0.9rem; color: #dc3545;"><i class="fa-solid fa-trash"></i> Supprimer</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card" style="padding: 40px; text-align: center;">
+                    <i class="fa-solid fa-house-chimney fa-3x" style="color: var(--text-muted); margin-bottom: 15px;"></i>
+                    <p style="color: var(--text-muted);">Vous n'avez pas encore de logement publié.</p>
+                    <a href="{% url 'core:add_property' %}" class="btn btn-outline" style="margin-top: 15px;">Publier une annonce</a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Bookings Received -->
+        <div>
+            <h2 style="margin-bottom: 20px;"><i class="fa-solid fa-bell"></i> Demandes de réservation</h2>
+            {% if bookings %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    {% for booking in bookings %}
+                        <div class="card" style="padding: 15px;">
+                            <h4 style="margin-bottom: 5px;">{{ booking.property.title }}</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 5px;"><i class="fa-solid fa-user"></i> {{ booking.tenant.first_name }} {{ booking.tenant.last_name }}</p>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 10px;">
+                                Du {{ booking.check_in_date|date:"d M" }} au {{ booking.check_out_date|date:"d M" }}
+                            </p>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: bold;">{{ booking.total_price }} €</span>
+                                <div>
+                                    {% if booking.status == 'PENDING' %}
+                                        <a href="{% url 'core:update_booking_status' booking.id 'ACCEPTED' %}" class="btn btn-sm btn-primary" style="padding: 2px 8px; font-size: 0.8rem;"><i class="fa-solid fa-check"></i> Accepter</a>
+                                        <a href="{% url 'core:update_booking_status' booking.id 'REJECTED' %}" class="btn btn-sm btn-outline" style="padding: 2px 8px; font-size: 0.8rem; color: #dc3545; border-color: #dc3545;"><i class="fa-solid fa-times"></i> Refuser</a>
+                                    {% else %}
+                                        <span class="status-badge status-{{ booking.status|lower }}">
+                                            {{ booking.get_status_display }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted);">Aucune demande pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

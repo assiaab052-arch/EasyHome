@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Mes Messages - EasyHome{% endblock %}
+
+{% block content %}
+<div class="container section">
+    <div class="page-header">
+        <h1 class="page-title">Mes Messages</h1>
+        <a href="{% url 'core:send_message' %}" class="btn btn-primary"><i class="fa-solid fa-pen"></i> Nouveau message</a>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h2>Boîte de réception</h2>
+            {% if received_messages %}
+                <div class="messages-list">
+                    {% for msg in received_messages %}
+                        <div class="message-item {% if not msg.is_read %}unread{% endif %}">
+                            <div class="message-header">
+                                <strong>De : {{ msg.sender.username }}</strong>
+                                <span class="text-muted">{{ msg.created_at|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <p class="message-content">{{ msg.content }}</p>
+                            <a href="{% url 'core:send_message' %}?to={{ msg.sender.id }}" class="btn btn-outline btn-sm mt-2">Répondre</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">Vous n'avez reçu aucun message.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Messages envoyés</h2>
+            {% if sent_messages %}
+                <div class="messages-list">
+                    {% for msg in sent_messages %}
+                        <div class="message-item">
+                            <div class="message-header">
+                                <strong>À : {{ msg.receiver.username }}</strong>
+                                <span class="text-muted">{{ msg.created_at|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <p class="message-content">{{ msg.content }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">Vous n'avez envoyé aucun message.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

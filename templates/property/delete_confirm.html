@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer le logement - EasyHome{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container" style="text-align: center; max-width: 500px;">
+        <i class="fa-solid fa-triangle-exclamation fa-4x" style="color: #dc3545; margin-bottom: 20px;"></i>
+        <h2 class="auth-title" style="margin-bottom: 10px;">Supprimer le logement</h2>
+        <p style="margin-bottom: 30px;">Êtes-vous sûr de vouloir supprimer définitivement le logement <strong>"{{ property.title }}"</strong> ? Cette action est irréversible.</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <a href="{% url 'core:owner_dashboard' %}" class="btn btn-outline" style="flex: 1;">Annuler</a>
+                <button type="submit" class="btn btn-primary" style="flex: 1; background-color: #dc3545;">Confirmer la suppression</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

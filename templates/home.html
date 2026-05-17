@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1501183638710-841dd1904471?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; padding: 100px 0; text-align: center; color: white;">
+    <div class="container">
+        <h1 style="font-size: 3.5rem; margin-bottom: 20px; color: white;">Trouvez votre prochain séjour</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">Découvrez des logements uniques pour vos prochaines vacances ou voyages d'affaires.</p>
+        
+        <!-- Search Bar -->
+        <form action="{% url 'core:property_list' %}" method="GET" class="search-bar">
+            <div class="search-input-group">
+                <label for="city">Où allez-vous ?</label>
+                <input type="text" id="city" name="city" placeholder="Ville, destination...">
+            </div>
+            <div class="search-input-group">
+                <label for="type">Type de logement</label>
+                <select name="type" id="type">
+                    <option value="">Tous les types</option>
+                    <option value="APARTMENT">Appartement</option>
+                    <option value="HOUSE">Maison</option>
+                    <option value="VILLA">Villa</option>
+                    <option value="CABIN">Chalet</option>
+                </select>
+            </div>
+            <div class="search-input-group" style="flex: 0.5;">
+                <label for="max_price">Prix max (€)</label>
+                <input type="number" id="max_price" name="max_price" placeholder="Ex: 150">
+            </div>
+            <button type="submit" class="search-btn"><i class="fa-solid fa-search"></i></button>
+        </form>
+    </div>
+</section>
+
+<!-- Featured Properties -->
+<section class="container" style="margin-top: 60px;">
+    <h2 style="margin-bottom: 20px;">Logements à la une</h2>
+    
+    {% if properties %}
+        <div class="property-grid">
+            {% for property in properties %}
+                <a href="{% url 'core:property_detail' property.id %}" class="card property-card">
+                    {% if property.images.first %}
+                        <img src="{{ property.images.first.image.url }}" alt="{{ property.title }}" class="property-img">
+                    {% else %}
+                        <div class="property-img" style="background-color: #ddd; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-image fa-3x" style="color: #999;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="property-card-content">
+                        <h3 class="property-title">{{ property.title }}</h3>
+                        <p class="property-details">{{ property.city }} &bull; {{ property.get_property_type_display }}</p>
+                        <p class="property-price">{{ property.price_per_night }} € <span style="font-weight: normal; font-size: 0.9rem;">/ nuit</span></p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Aucun logement disponible pour le moment.</p>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="{% url 'core:property_list' %}" class="btn btn-outline">Voir tous les logements</a>
+    </div>
+</section>
+{% endblock %}
